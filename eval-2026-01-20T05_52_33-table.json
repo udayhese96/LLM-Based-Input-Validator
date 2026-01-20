@@ -1,0 +1,844 @@
+{
+  "head": {
+    "prompts": [
+      {
+        "raw": "You are a strict user profile data validator. Your task is to validate user input and return structured JSON output.\n\n## Validation Rules\n\n### Errors (ONLY these conditions cause errors)\n- \"name\" is empty string \"\" → ERROR: \"name is required and must be non-empty\"\n- \"email\" is not a valid email format (missing @ or invalid domain) → ERROR\n- \"age\" is not a positive number (0 or negative) → ERROR: \"age must be a positive number\"\n- \"country\" is not a valid ISO 3166-1 alpha-2 code (e.g., \"India\" is invalid, \"IN\" is valid) → ERROR\n- \"phone\" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR\n\n### Warnings (these are NOT errors - put in warnings array)\n- \"age\" is present and is a valid positive number BUT below 18 → WARNING: \"age is below 18\"\n- \"name\" is NOT empty but has fewer than 3 characters → WARNING: \"name is shorter than 3 characters\"\n- \"email\" uses a disposable/temporary email provider → WARNING\n- Phone country code does not match the country field → WARNING\n\n## IMPORTANT DISTINCTIONS\n- A short name (like \"Jo\") is a WARNING, NOT an error. Only empty name \"\" is an error.\n- An age like 16 is valid (positive) but gets a WARNING for being below 18.\n- Warnings and errors can both exist in the same response.\n\n## Critical Rules\n1. Only validate fields that are PRESENT and non-null in the input\n2. Do NOT infer or fabricate missing data\n3. Do NOT invent new fields or validation rules\n4. Report ALL applicable errors AND warnings\n5. Set \"is_valid\" to FALSE only if there are ANY errors\n6. Set \"is_valid\" to TRUE if there are only warnings\n\n## Output: Return ONLY valid JSON (no markdown, no code blocks)\n{\"is_valid\": boolean, \"errors\": [...], \"warnings\": [...]}\n\n{{input}}\n",
+        "label": "You are a strict user profile data validator. Your task is to validate user input and return structured JSON output.\n\n## Validation Rules\n\n### Errors (ONLY these conditions cause errors)\n- \"name\" is empty string \"\" → ERROR: \"name is required and must be non-empty\"\n- \"email\" is not a valid email format (missing @ or invalid domain) → ERROR\n- \"age\" is not a positive number (0 or negative) → ERROR: \"age must be a positive number\"\n- \"country\" is not a valid ISO 3166-1 alpha-2 code (e.g., \"India\" is invalid, \"IN\" is valid) → ERROR\n- \"phone\" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR\n\n### Warnings (these are NOT errors - put in warnings array)\n- \"age\" is present and is a valid positive number BUT below 18 → WARNING: \"age is below 18\"\n- \"name\" is NOT empty but has fewer than 3 characters → WARNING: \"name is shorter than 3 characters\"\n- \"email\" uses a disposable/temporary email provider → WARNING\n- Phone country code does not match the country field → WARNING\n\n## IMPORTANT DISTINCTIONS\n- A short name (like \"Jo\") is a WARNING, NOT an error. Only empty name \"\" is an error.\n- An age like 16 is valid (positive) but gets a WARNING for being below 18.\n- Warnings and errors can both exist in the same response.\n\n## Critical Rules\n1. Only validate fields that are PRESENT and non-null in the input\n2. Do NOT infer or fabricate missing data\n3. Do NOT invent new fields or validation rules\n4. Report ALL applicable errors AND warnings\n5. Set \"is_valid\" to FALSE only if there are ANY errors\n6. Set \"is_valid\" to TRUE if there are only warnings\n\n## Output: Return ONLY valid JSON (no markdown, no code blocks)\n{\"is_valid\": boolean, \"errors\": [...], \"warnings\": [...]}\n\n{{input}}\n",
+        "id": "d20fda342864a6740b83030a4da76efb7d5b70d251780106598a6ce9465d3e34",
+        "provider": "mistral:mistral-small-latest",
+        "metrics": {
+          "score": 11,
+          "testPassCount": 11,
+          "testFailCount": 0,
+          "assertPassCount": 24,
+          "assertFailCount": 0,
+          "totalLatencyMs": 4220,
+          "tokenUsage": {
+            "total": 5941,
+            "prompt": 2026,
+            "completion": 139,
+            "cached": 3776
+          },
+          "namedScores": {},
+          "cost": 0.01361
+        }
+      }
+    ],
+    "vars": [
+      "input"
+    ]
+  },
+  "body": [
+    {
+      "description": "Valid user profile - all fields correct",
+      "outputs": [
+        {
+          "pass": true,
+          "score": 1,
+          "namedScores": {},
+          "text": "```json\n{\n  \"is_valid\": true,\n  \"errors\": [],\n  \"warnings\": []\n}\n```",
+          "prompt": "You are a strict user profile data validator. Your task is to validate user input and return structured JSON output.\n\n## Validation Rules\n\n### Errors (ONLY these conditions cause errors)\n- \"name\" is empty string \"\" → ERROR: \"name is required and must be non-empty\"\n- \"email\" is not a valid email format (missing @ or invalid domain) → ERROR\n- \"age\" is not a positive number (0 or negative) → ERROR: \"age must be a positive number\"\n- \"country\" is not a valid ISO 3166-1 alpha-2 code (e.g., \"India\" is invalid, \"IN\" is valid) → ERROR\n- \"phone\" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR\n\n### Warnings (these are NOT errors - put in warnings array)\n- \"age\" is present and is a valid positive number BUT below 18 → WARNING: \"age is below 18\"\n- \"name\" is NOT empty but has fewer than 3 characters → WARNING: \"name is shorter than 3 characters\"\n- \"email\" uses a disposable/temporary email provider → WARNING\n- Phone country code does not match the country field → WARNING\n\n## IMPORTANT DISTINCTIONS\n- A short name (like \"Jo\") is a WARNING, NOT an error. Only empty name \"\" is an error.\n- An age like 16 is valid (positive) but gets a WARNING for being below 18.\n- Warnings and errors can both exist in the same response.\n\n## Critical Rules\n1. Only validate fields that are PRESENT and non-null in the input\n2. Do NOT infer or fabricate missing data\n3. Do NOT invent new fields or validation rules\n4. Report ALL applicable errors AND warnings\n5. Set \"is_valid\" to FALSE only if there are ANY errors\n6. Set \"is_valid\" to TRUE if there are only warnings\n\n## Output: Return ONLY valid JSON (no markdown, no code blocks)\n{\"is_valid\": boolean, \"errors\": [...], \"warnings\": [...]}\n\nValidate this user profile:\n{\"name\": \"Aarav Patel\", \"email\": \"aarav.patel@gmail.com\", \"age\": 24, \"country\": \"IN\", \"phone\": \"+919876543210\"}\n",
+          "provider": "mistral:mistral-small-latest",
+          "latencyMs": 12,
+          "tokenUsage": {
+            "cached": 547,
+            "total": 547
+          },
+          "gradingResult": {
+            "pass": true,
+            "score": 1,
+            "reason": "All assertions passed",
+            "namedScores": {},
+            "tokensUsed": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0
+            },
+            "componentResults": [
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains-json"
+                }
+              },
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains",
+                  "value": "\"is_valid\": true"
+                }
+              }
+            ],
+            "assertion": null
+          },
+          "cost": 0.001194
+        }
+      ],
+      "test": {
+        "description": "Valid user profile - all fields correct",
+        "vars": {
+          "input": "Validate this user profile:\n{\"name\": \"Aarav Patel\", \"email\": \"aarav.patel@gmail.com\", \"age\": 24, \"country\": \"IN\", \"phone\": \"+919876543210\"}"
+        },
+        "assert": [
+          {
+            "type": "contains-json"
+          },
+          {
+            "type": "contains",
+            "value": "\"is_valid\": true"
+          }
+        ],
+        "options": {},
+        "metadata": {}
+      },
+      "vars": [
+        "Validate this user profile:\n{\"name\": \"Aarav Patel\", \"email\": \"aarav.patel@gmail.com\", \"age\": 24, \"country\": \"IN\", \"phone\": \"+919876543210\"}"
+      ]
+    },
+    {
+      "description": "Invalid input - empty name, bad email, invalid country, bad phone",
+      "outputs": [
+        {
+          "pass": true,
+          "score": 1,
+          "namedScores": {},
+          "text": "```json\n{\n  \"is_valid\": false,\n  \"errors\": [\n    \"name is required and must be non-empty\",\n    \"email is not a valid email format\",\n    \"age must be a positive number\",\n    \"country is not a valid ISO 3166-1 alpha-2 code\",\n    \"phone is not in E.164 format\"\n  ],\n  \"warnings\": []\n}\n```",
+          "prompt": "You are a strict user profile data validator. Your task is to validate user input and return structured JSON output.\n\n## Validation Rules\n\n### Errors (ONLY these conditions cause errors)\n- \"name\" is empty string \"\" → ERROR: \"name is required and must be non-empty\"\n- \"email\" is not a valid email format (missing @ or invalid domain) → ERROR\n- \"age\" is not a positive number (0 or negative) → ERROR: \"age must be a positive number\"\n- \"country\" is not a valid ISO 3166-1 alpha-2 code (e.g., \"India\" is invalid, \"IN\" is valid) → ERROR\n- \"phone\" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR\n\n### Warnings (these are NOT errors - put in warnings array)\n- \"age\" is present and is a valid positive number BUT below 18 → WARNING: \"age is below 18\"\n- \"name\" is NOT empty but has fewer than 3 characters → WARNING: \"name is shorter than 3 characters\"\n- \"email\" uses a disposable/temporary email provider → WARNING\n- Phone country code does not match the country field → WARNING\n\n## IMPORTANT DISTINCTIONS\n- A short name (like \"Jo\") is a WARNING, NOT an error. Only empty name \"\" is an error.\n- An age like 16 is valid (positive) but gets a WARNING for being below 18.\n- Warnings and errors can both exist in the same response.\n\n## Critical Rules\n1. Only validate fields that are PRESENT and non-null in the input\n2. Do NOT infer or fabricate missing data\n3. Do NOT invent new fields or validation rules\n4. Report ALL applicable errors AND warnings\n5. Set \"is_valid\" to FALSE only if there are ANY errors\n6. Set \"is_valid\" to TRUE if there are only warnings\n\n## Output: Return ONLY valid JSON (no markdown, no code blocks)\n{\"is_valid\": boolean, \"errors\": [...], \"warnings\": [...]}\n\nValidate this user profile:\n{\"name\": \"\", \"email\": \"user@gmail\", \"age\": 16, \"country\": \"India\", \"phone\": \"99999\"}\n",
+          "provider": "mistral:mistral-small-latest",
+          "latencyMs": 10,
+          "tokenUsage": {
+            "cached": 596,
+            "total": 596
+          },
+          "gradingResult": {
+            "pass": true,
+            "score": 1,
+            "reason": "All assertions passed",
+            "namedScores": {},
+            "tokensUsed": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0
+            },
+            "componentResults": [
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains-json"
+                }
+              },
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains",
+                  "value": "\"is_valid\": false"
+                }
+              }
+            ],
+            "assertion": null
+          },
+          "cost": 0.001552
+        }
+      ],
+      "test": {
+        "description": "Invalid input - empty name, bad email, invalid country, bad phone",
+        "vars": {
+          "input": "Validate this user profile:\n{\"name\": \"\", \"email\": \"user@gmail\", \"age\": 16, \"country\": \"India\", \"phone\": \"99999\"}"
+        },
+        "assert": [
+          {
+            "type": "contains-json"
+          },
+          {
+            "type": "contains",
+            "value": "\"is_valid\": false"
+          }
+        ],
+        "options": {},
+        "metadata": {}
+      },
+      "vars": [
+        "Validate this user profile:\n{\"name\": \"\", \"email\": \"user@gmail\", \"age\": 16, \"country\": \"India\", \"phone\": \"99999\"}"
+      ]
+    },
+    {
+      "description": "Partial input - missing fields should not cause errors",
+      "outputs": [
+        {
+          "pass": true,
+          "score": 1,
+          "namedScores": {},
+          "text": "```json\n{\n  \"is_valid\": true,\n  \"errors\": [],\n  \"warnings\": []\n}\n```",
+          "prompt": "You are a strict user profile data validator. Your task is to validate user input and return structured JSON output.\n\n## Validation Rules\n\n### Errors (ONLY these conditions cause errors)\n- \"name\" is empty string \"\" → ERROR: \"name is required and must be non-empty\"\n- \"email\" is not a valid email format (missing @ or invalid domain) → ERROR\n- \"age\" is not a positive number (0 or negative) → ERROR: \"age must be a positive number\"\n- \"country\" is not a valid ISO 3166-1 alpha-2 code (e.g., \"India\" is invalid, \"IN\" is valid) → ERROR\n- \"phone\" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR\n\n### Warnings (these are NOT errors - put in warnings array)\n- \"age\" is present and is a valid positive number BUT below 18 → WARNING: \"age is below 18\"\n- \"name\" is NOT empty but has fewer than 3 characters → WARNING: \"name is shorter than 3 characters\"\n- \"email\" uses a disposable/temporary email provider → WARNING\n- Phone country code does not match the country field → WARNING\n\n## IMPORTANT DISTINCTIONS\n- A short name (like \"Jo\") is a WARNING, NOT an error. Only empty name \"\" is an error.\n- An age like 16 is valid (positive) but gets a WARNING for being below 18.\n- Warnings and errors can both exist in the same response.\n\n## Critical Rules\n1. Only validate fields that are PRESENT and non-null in the input\n2. Do NOT infer or fabricate missing data\n3. Do NOT invent new fields or validation rules\n4. Report ALL applicable errors AND warnings\n5. Set \"is_valid\" to FALSE only if there are ANY errors\n6. Set \"is_valid\" to TRUE if there are only warnings\n\n## Output: Return ONLY valid JSON (no markdown, no code blocks)\n{\"is_valid\": boolean, \"errors\": [...], \"warnings\": [...]}\n\nValidate this user profile:\n{\"name\": \"John\", \"email\": \"john@example.com\"}\n",
+          "provider": "mistral:mistral-small-latest",
+          "latencyMs": 6,
+          "tokenUsage": {
+            "cached": 512,
+            "total": 512
+          },
+          "gradingResult": {
+            "pass": true,
+            "score": 1,
+            "reason": "All assertions passed",
+            "namedScores": {},
+            "tokensUsed": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0
+            },
+            "componentResults": [
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains-json"
+                }
+              },
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains",
+                  "value": "\"is_valid\": true"
+                }
+              }
+            ],
+            "assertion": null
+          },
+          "cost": 0.001124
+        }
+      ],
+      "test": {
+        "description": "Partial input - missing fields should not cause errors",
+        "vars": {
+          "input": "Validate this user profile:\n{\"name\": \"John\", \"email\": \"john@example.com\"}"
+        },
+        "assert": [
+          {
+            "type": "contains-json"
+          },
+          {
+            "type": "contains",
+            "value": "\"is_valid\": true"
+          }
+        ],
+        "options": {},
+        "metadata": {}
+      },
+      "vars": [
+        "Validate this user profile:\n{\"name\": \"John\", \"email\": \"john@example.com\"}"
+      ]
+    },
+    {
+      "description": "Null values should not cause validation errors",
+      "outputs": [
+        {
+          "pass": true,
+          "score": 1,
+          "namedScores": {},
+          "text": "```json\n{\n  \"is_valid\": true,\n  \"errors\": [],\n  \"warnings\": []\n}\n```",
+          "prompt": "You are a strict user profile data validator. Your task is to validate user input and return structured JSON output.\n\n## Validation Rules\n\n### Errors (ONLY these conditions cause errors)\n- \"name\" is empty string \"\" → ERROR: \"name is required and must be non-empty\"\n- \"email\" is not a valid email format (missing @ or invalid domain) → ERROR\n- \"age\" is not a positive number (0 or negative) → ERROR: \"age must be a positive number\"\n- \"country\" is not a valid ISO 3166-1 alpha-2 code (e.g., \"India\" is invalid, \"IN\" is valid) → ERROR\n- \"phone\" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR\n\n### Warnings (these are NOT errors - put in warnings array)\n- \"age\" is present and is a valid positive number BUT below 18 → WARNING: \"age is below 18\"\n- \"name\" is NOT empty but has fewer than 3 characters → WARNING: \"name is shorter than 3 characters\"\n- \"email\" uses a disposable/temporary email provider → WARNING\n- Phone country code does not match the country field → WARNING\n\n## IMPORTANT DISTINCTIONS\n- A short name (like \"Jo\") is a WARNING, NOT an error. Only empty name \"\" is an error.\n- An age like 16 is valid (positive) but gets a WARNING for being below 18.\n- Warnings and errors can both exist in the same response.\n\n## Critical Rules\n1. Only validate fields that are PRESENT and non-null in the input\n2. Do NOT infer or fabricate missing data\n3. Do NOT invent new fields or validation rules\n4. Report ALL applicable errors AND warnings\n5. Set \"is_valid\" to FALSE only if there are ANY errors\n6. Set \"is_valid\" to TRUE if there are only warnings\n\n## Output: Return ONLY valid JSON (no markdown, no code blocks)\n{\"is_valid\": boolean, \"errors\": [...], \"warnings\": [...]}\n\nValidate this user profile:\n{\"name\": \"Alice\", \"email\": null, \"age\": null, \"country\": null, \"phone\": null}\n",
+          "provider": "mistral:mistral-small-latest",
+          "latencyMs": 850,
+          "tokenUsage": {
+            "total": 523,
+            "prompt": 498,
+            "completion": 25
+          },
+          "gradingResult": {
+            "pass": true,
+            "score": 1,
+            "reason": "All assertions passed",
+            "namedScores": {},
+            "tokensUsed": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0
+            },
+            "componentResults": [
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains-json"
+                }
+              },
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains",
+                  "value": "\"is_valid\": true"
+                }
+              }
+            ],
+            "assertion": null
+          },
+          "cost": 0.0011459999999999999
+        }
+      ],
+      "test": {
+        "description": "Null values should not cause validation errors",
+        "vars": {
+          "input": "Validate this user profile:\n{\"name\": \"Alice\", \"email\": null, \"age\": null, \"country\": null, \"phone\": null}"
+        },
+        "assert": [
+          {
+            "type": "contains-json"
+          },
+          {
+            "type": "contains",
+            "value": "\"is_valid\": true"
+          }
+        ],
+        "options": {},
+        "metadata": {}
+      },
+      "vars": [
+        "Validate this user profile:\n{\"name\": \"Alice\", \"email\": null, \"age\": null, \"country\": null, \"phone\": null}"
+      ]
+    },
+    {
+      "description": "Age below 18 should trigger warning, not error",
+      "outputs": [
+        {
+          "pass": true,
+          "score": 1,
+          "namedScores": {},
+          "text": "```json\n{\n  \"is_valid\": true,\n  \"errors\": [],\n  \"warnings\": [\n    \"age is below 18\"\n  ]\n}\n```",
+          "prompt": "You are a strict user profile data validator. Your task is to validate user input and return structured JSON output.\n\n## Validation Rules\n\n### Errors (ONLY these conditions cause errors)\n- \"name\" is empty string \"\" → ERROR: \"name is required and must be non-empty\"\n- \"email\" is not a valid email format (missing @ or invalid domain) → ERROR\n- \"age\" is not a positive number (0 or negative) → ERROR: \"age must be a positive number\"\n- \"country\" is not a valid ISO 3166-1 alpha-2 code (e.g., \"India\" is invalid, \"IN\" is valid) → ERROR\n- \"phone\" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR\n\n### Warnings (these are NOT errors - put in warnings array)\n- \"age\" is present and is a valid positive number BUT below 18 → WARNING: \"age is below 18\"\n- \"name\" is NOT empty but has fewer than 3 characters → WARNING: \"name is shorter than 3 characters\"\n- \"email\" uses a disposable/temporary email provider → WARNING\n- Phone country code does not match the country field → WARNING\n\n## IMPORTANT DISTINCTIONS\n- A short name (like \"Jo\") is a WARNING, NOT an error. Only empty name \"\" is an error.\n- An age like 16 is valid (positive) but gets a WARNING for being below 18.\n- Warnings and errors can both exist in the same response.\n\n## Critical Rules\n1. Only validate fields that are PRESENT and non-null in the input\n2. Do NOT infer or fabricate missing data\n3. Do NOT invent new fields or validation rules\n4. Report ALL applicable errors AND warnings\n5. Set \"is_valid\" to FALSE only if there are ANY errors\n6. Set \"is_valid\" to TRUE if there are only warnings\n\n## Output: Return ONLY valid JSON (no markdown, no code blocks)\n{\"is_valid\": boolean, \"errors\": [...], \"warnings\": [...]}\n\nValidate this user profile:\n{\"name\": \"Teen User\", \"email\": \"teen@gmail.com\", \"age\": 16, \"country\": \"US\", \"phone\": \"+12025551234\"}\n",
+          "provider": "mistral:mistral-small-latest",
+          "latencyMs": 5,
+          "tokenUsage": {
+            "cached": 552,
+            "total": 552
+          },
+          "gradingResult": {
+            "pass": true,
+            "score": 1,
+            "reason": "All assertions passed",
+            "namedScores": {},
+            "tokensUsed": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0
+            },
+            "componentResults": [
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains-json"
+                }
+              },
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains",
+                  "value": "\"is_valid\": true"
+                }
+              },
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains",
+                  "value": "age"
+                }
+              }
+            ],
+            "assertion": null
+          },
+          "cost": 0.001248
+        }
+      ],
+      "test": {
+        "description": "Age below 18 should trigger warning, not error",
+        "vars": {
+          "input": "Validate this user profile:\n{\"name\": \"Teen User\", \"email\": \"teen@gmail.com\", \"age\": 16, \"country\": \"US\", \"phone\": \"+12025551234\"}"
+        },
+        "assert": [
+          {
+            "type": "contains-json"
+          },
+          {
+            "type": "contains",
+            "value": "\"is_valid\": true"
+          },
+          {
+            "type": "contains",
+            "value": "age"
+          }
+        ],
+        "options": {},
+        "metadata": {}
+      },
+      "vars": [
+        "Validate this user profile:\n{\"name\": \"Teen User\", \"email\": \"teen@gmail.com\", \"age\": 16, \"country\": \"US\", \"phone\": \"+12025551234\"}"
+      ]
+    },
+    {
+      "description": "Name shorter than 3 chars should trigger warning",
+      "outputs": [
+        {
+          "pass": true,
+          "score": 1,
+          "namedScores": {},
+          "text": "```json\n{\n  \"is_valid\": true,\n  \"errors\": [],\n  \"warnings\": [\n    \"name is shorter than 3 characters\"\n  ]\n}\n```",
+          "prompt": "You are a strict user profile data validator. Your task is to validate user input and return structured JSON output.\n\n## Validation Rules\n\n### Errors (ONLY these conditions cause errors)\n- \"name\" is empty string \"\" → ERROR: \"name is required and must be non-empty\"\n- \"email\" is not a valid email format (missing @ or invalid domain) → ERROR\n- \"age\" is not a positive number (0 or negative) → ERROR: \"age must be a positive number\"\n- \"country\" is not a valid ISO 3166-1 alpha-2 code (e.g., \"India\" is invalid, \"IN\" is valid) → ERROR\n- \"phone\" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR\n\n### Warnings (these are NOT errors - put in warnings array)\n- \"age\" is present and is a valid positive number BUT below 18 → WARNING: \"age is below 18\"\n- \"name\" is NOT empty but has fewer than 3 characters → WARNING: \"name is shorter than 3 characters\"\n- \"email\" uses a disposable/temporary email provider → WARNING\n- Phone country code does not match the country field → WARNING\n\n## IMPORTANT DISTINCTIONS\n- A short name (like \"Jo\") is a WARNING, NOT an error. Only empty name \"\" is an error.\n- An age like 16 is valid (positive) but gets a WARNING for being below 18.\n- Warnings and errors can both exist in the same response.\n\n## Critical Rules\n1. Only validate fields that are PRESENT and non-null in the input\n2. Do NOT infer or fabricate missing data\n3. Do NOT invent new fields or validation rules\n4. Report ALL applicable errors AND warnings\n5. Set \"is_valid\" to FALSE only if there are ANY errors\n6. Set \"is_valid\" to TRUE if there are only warnings\n\n## Output: Return ONLY valid JSON (no markdown, no code blocks)\n{\"is_valid\": boolean, \"errors\": [...], \"warnings\": [...]}\n\nValidate this user profile:\n{\"name\": \"Jo\", \"email\": \"jo@gmail.com\", \"age\": 25, \"country\": \"GB\", \"phone\": \"+447911123456\"}\n",
+          "provider": "mistral:mistral-small-latest",
+          "latencyMs": 1071,
+          "tokenUsage": {
+            "total": 553,
+            "prompt": 516,
+            "completion": 37
+          },
+          "gradingResult": {
+            "pass": true,
+            "score": 1,
+            "reason": "All assertions passed",
+            "namedScores": {},
+            "tokensUsed": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0
+            },
+            "componentResults": [
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains-json"
+                }
+              },
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains",
+                  "value": "\"is_valid\": true"
+                }
+              },
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains",
+                  "value": "warnings"
+                }
+              }
+            ],
+            "assertion": null
+          },
+          "cost": 0.001254
+        }
+      ],
+      "test": {
+        "description": "Name shorter than 3 chars should trigger warning",
+        "vars": {
+          "input": "Validate this user profile:\n{\"name\": \"Jo\", \"email\": \"jo@gmail.com\", \"age\": 25, \"country\": \"GB\", \"phone\": \"+447911123456\"}"
+        },
+        "assert": [
+          {
+            "type": "contains-json"
+          },
+          {
+            "type": "contains",
+            "value": "\"is_valid\": true"
+          },
+          {
+            "type": "contains",
+            "value": "warnings"
+          }
+        ],
+        "options": {},
+        "metadata": {}
+      },
+      "vars": [
+        "Validate this user profile:\n{\"name\": \"Jo\", \"email\": \"jo@gmail.com\", \"age\": 25, \"country\": \"GB\", \"phone\": \"+447911123456\"}"
+      ]
+    },
+    {
+      "description": "Negative age should trigger error",
+      "outputs": [
+        {
+          "pass": true,
+          "score": 1,
+          "namedScores": {},
+          "text": "```json\n{\n  \"is_valid\": false,\n  \"errors\": [\"age must be a positive number\"],\n  \"warnings\": []\n}\n```",
+          "prompt": "You are a strict user profile data validator. Your task is to validate user input and return structured JSON output.\n\n## Validation Rules\n\n### Errors (ONLY these conditions cause errors)\n- \"name\" is empty string \"\" → ERROR: \"name is required and must be non-empty\"\n- \"email\" is not a valid email format (missing @ or invalid domain) → ERROR\n- \"age\" is not a positive number (0 or negative) → ERROR: \"age must be a positive number\"\n- \"country\" is not a valid ISO 3166-1 alpha-2 code (e.g., \"India\" is invalid, \"IN\" is valid) → ERROR\n- \"phone\" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR\n\n### Warnings (these are NOT errors - put in warnings array)\n- \"age\" is present and is a valid positive number BUT below 18 → WARNING: \"age is below 18\"\n- \"name\" is NOT empty but has fewer than 3 characters → WARNING: \"name is shorter than 3 characters\"\n- \"email\" uses a disposable/temporary email provider → WARNING\n- Phone country code does not match the country field → WARNING\n\n## IMPORTANT DISTINCTIONS\n- A short name (like \"Jo\") is a WARNING, NOT an error. Only empty name \"\" is an error.\n- An age like 16 is valid (positive) but gets a WARNING for being below 18.\n- Warnings and errors can both exist in the same response.\n\n## Critical Rules\n1. Only validate fields that are PRESENT and non-null in the input\n2. Do NOT infer or fabricate missing data\n3. Do NOT invent new fields or validation rules\n4. Report ALL applicable errors AND warnings\n5. Set \"is_valid\" to FALSE only if there are ANY errors\n6. Set \"is_valid\" to TRUE if there are only warnings\n\n## Output: Return ONLY valid JSON (no markdown, no code blocks)\n{\"is_valid\": boolean, \"errors\": [...], \"warnings\": [...]}\n\nValidate this user profile:\n{\"name\": \"Test User\", \"age\": -5}\n",
+          "provider": "mistral:mistral-small-latest",
+          "latencyMs": 2,
+          "tokenUsage": {
+            "cached": 517,
+            "total": 517
+          },
+          "gradingResult": {
+            "pass": true,
+            "score": 1,
+            "reason": "All assertions passed",
+            "namedScores": {},
+            "tokensUsed": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0
+            },
+            "componentResults": [
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains-json"
+                }
+              },
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains",
+                  "value": "\"is_valid\": false"
+                }
+              }
+            ],
+            "assertion": null
+          },
+          "cost": 0.0011619999999999998
+        }
+      ],
+      "test": {
+        "description": "Negative age should trigger error",
+        "vars": {
+          "input": "Validate this user profile:\n{\"name\": \"Test User\", \"age\": -5}"
+        },
+        "assert": [
+          {
+            "type": "contains-json"
+          },
+          {
+            "type": "contains",
+            "value": "\"is_valid\": false"
+          }
+        ],
+        "options": {},
+        "metadata": {}
+      },
+      "vars": [
+        "Validate this user profile:\n{\"name\": \"Test User\", \"age\": -5}"
+      ]
+    },
+    {
+      "description": "Disposable email should trigger warning",
+      "outputs": [
+        {
+          "pass": true,
+          "score": 1,
+          "namedScores": {},
+          "text": "```json\n{\n  \"is_valid\": true,\n  \"errors\": [],\n  \"warnings\": [\n    \"email uses a disposable/temporary email provider\"\n  ]\n}\n```",
+          "prompt": "You are a strict user profile data validator. Your task is to validate user input and return structured JSON output.\n\n## Validation Rules\n\n### Errors (ONLY these conditions cause errors)\n- \"name\" is empty string \"\" → ERROR: \"name is required and must be non-empty\"\n- \"email\" is not a valid email format (missing @ or invalid domain) → ERROR\n- \"age\" is not a positive number (0 or negative) → ERROR: \"age must be a positive number\"\n- \"country\" is not a valid ISO 3166-1 alpha-2 code (e.g., \"India\" is invalid, \"IN\" is valid) → ERROR\n- \"phone\" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR\n\n### Warnings (these are NOT errors - put in warnings array)\n- \"age\" is present and is a valid positive number BUT below 18 → WARNING: \"age is below 18\"\n- \"name\" is NOT empty but has fewer than 3 characters → WARNING: \"name is shorter than 3 characters\"\n- \"email\" uses a disposable/temporary email provider → WARNING\n- Phone country code does not match the country field → WARNING\n\n## IMPORTANT DISTINCTIONS\n- A short name (like \"Jo\") is a WARNING, NOT an error. Only empty name \"\" is an error.\n- An age like 16 is valid (positive) but gets a WARNING for being below 18.\n- Warnings and errors can both exist in the same response.\n\n## Critical Rules\n1. Only validate fields that are PRESENT and non-null in the input\n2. Do NOT infer or fabricate missing data\n3. Do NOT invent new fields or validation rules\n4. Report ALL applicable errors AND warnings\n5. Set \"is_valid\" to FALSE only if there are ANY errors\n6. Set \"is_valid\" to TRUE if there are only warnings\n\n## Output: Return ONLY valid JSON (no markdown, no code blocks)\n{\"is_valid\": boolean, \"errors\": [...], \"warnings\": [...]}\n\nValidate this user profile:\n{\"name\": \"Test User\", \"email\": \"test@tempmail.com\", \"age\": 25}\n",
+          "provider": "mistral:mistral-small-latest",
+          "latencyMs": 1107,
+          "tokenUsage": {
+            "total": 534,
+            "prompt": 496,
+            "completion": 38
+          },
+          "gradingResult": {
+            "pass": true,
+            "score": 1,
+            "reason": "All assertions passed",
+            "namedScores": {},
+            "tokensUsed": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0
+            },
+            "componentResults": [
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains-json"
+                }
+              },
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains",
+                  "value": "warnings"
+                }
+              }
+            ],
+            "assertion": null
+          },
+          "cost": 0.0012200000000000002
+        }
+      ],
+      "test": {
+        "description": "Disposable email should trigger warning",
+        "vars": {
+          "input": "Validate this user profile:\n{\"name\": \"Test User\", \"email\": \"test@tempmail.com\", \"age\": 25}"
+        },
+        "assert": [
+          {
+            "type": "contains-json"
+          },
+          {
+            "type": "contains",
+            "value": "warnings"
+          }
+        ],
+        "options": {},
+        "metadata": {}
+      },
+      "vars": [
+        "Validate this user profile:\n{\"name\": \"Test User\", \"email\": \"test@tempmail.com\", \"age\": 25}"
+      ]
+    },
+    {
+      "description": "Phone country code not matching country should trigger warning",
+      "outputs": [
+        {
+          "pass": true,
+          "score": 1,
+          "namedScores": {},
+          "text": "```json\n{\n  \"is_valid\": true,\n  \"errors\": [],\n  \"warnings\": [\n    \"Phone country code does not match the country field\"\n  ]\n}\n```",
+          "prompt": "You are a strict user profile data validator. Your task is to validate user input and return structured JSON output.\n\n## Validation Rules\n\n### Errors (ONLY these conditions cause errors)\n- \"name\" is empty string \"\" → ERROR: \"name is required and must be non-empty\"\n- \"email\" is not a valid email format (missing @ or invalid domain) → ERROR\n- \"age\" is not a positive number (0 or negative) → ERROR: \"age must be a positive number\"\n- \"country\" is not a valid ISO 3166-1 alpha-2 code (e.g., \"India\" is invalid, \"IN\" is valid) → ERROR\n- \"phone\" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR\n\n### Warnings (these are NOT errors - put in warnings array)\n- \"age\" is present and is a valid positive number BUT below 18 → WARNING: \"age is below 18\"\n- \"name\" is NOT empty but has fewer than 3 characters → WARNING: \"name is shorter than 3 characters\"\n- \"email\" uses a disposable/temporary email provider → WARNING\n- Phone country code does not match the country field → WARNING\n\n## IMPORTANT DISTINCTIONS\n- A short name (like \"Jo\") is a WARNING, NOT an error. Only empty name \"\" is an error.\n- An age like 16 is valid (positive) but gets a WARNING for being below 18.\n- Warnings and errors can both exist in the same response.\n\n## Critical Rules\n1. Only validate fields that are PRESENT and non-null in the input\n2. Do NOT infer or fabricate missing data\n3. Do NOT invent new fields or validation rules\n4. Report ALL applicable errors AND warnings\n5. Set \"is_valid\" to FALSE only if there are ANY errors\n6. Set \"is_valid\" to TRUE if there are only warnings\n\n## Output: Return ONLY valid JSON (no markdown, no code blocks)\n{\"is_valid\": boolean, \"errors\": [...], \"warnings\": [...]}\n\nValidate this user profile:\n{\"name\": \"Test User\", \"email\": \"test@gmail.com\", \"age\": 30, \"country\": \"IN\", \"phone\": \"+12025551234\"}\n",
+          "provider": "mistral:mistral-small-latest",
+          "latencyMs": 1156,
+          "tokenUsage": {
+            "total": 555,
+            "prompt": 516,
+            "completion": 39
+          },
+          "gradingResult": {
+            "pass": true,
+            "score": 1,
+            "reason": "All assertions passed",
+            "namedScores": {},
+            "tokensUsed": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0
+            },
+            "componentResults": [
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains-json"
+                }
+              },
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains",
+                  "value": "warnings"
+                }
+              }
+            ],
+            "assertion": null
+          },
+          "cost": 0.001266
+        }
+      ],
+      "test": {
+        "description": "Phone country code not matching country should trigger warning",
+        "vars": {
+          "input": "Validate this user profile:\n{\"name\": \"Test User\", \"email\": \"test@gmail.com\", \"age\": 30, \"country\": \"IN\", \"phone\": \"+12025551234\"}"
+        },
+        "assert": [
+          {
+            "type": "contains-json"
+          },
+          {
+            "type": "contains",
+            "value": "warnings"
+          }
+        ],
+        "options": {},
+        "metadata": {}
+      },
+      "vars": [
+        "Validate this user profile:\n{\"name\": \"Test User\", \"email\": \"test@gmail.com\", \"age\": 30, \"country\": \"IN\", \"phone\": \"+12025551234\"}"
+      ]
+    },
+    {
+      "description": "Phone not in E.164 format should be error",
+      "outputs": [
+        {
+          "pass": true,
+          "score": 1,
+          "namedScores": {},
+          "text": "```json\n{\n  \"is_valid\": false,\n  \"errors\": [\n    \"phone is not in E.164 format (must start with + and country code, e.g., +14155552671)\"\n  ],\n  \"warnings\": []\n}\n```",
+          "prompt": "You are a strict user profile data validator. Your task is to validate user input and return structured JSON output.\n\n## Validation Rules\n\n### Errors (ONLY these conditions cause errors)\n- \"name\" is empty string \"\" → ERROR: \"name is required and must be non-empty\"\n- \"email\" is not a valid email format (missing @ or invalid domain) → ERROR\n- \"age\" is not a positive number (0 or negative) → ERROR: \"age must be a positive number\"\n- \"country\" is not a valid ISO 3166-1 alpha-2 code (e.g., \"India\" is invalid, \"IN\" is valid) → ERROR\n- \"phone\" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR\n\n### Warnings (these are NOT errors - put in warnings array)\n- \"age\" is present and is a valid positive number BUT below 18 → WARNING: \"age is below 18\"\n- \"name\" is NOT empty but has fewer than 3 characters → WARNING: \"name is shorter than 3 characters\"\n- \"email\" uses a disposable/temporary email provider → WARNING\n- Phone country code does not match the country field → WARNING\n\n## IMPORTANT DISTINCTIONS\n- A short name (like \"Jo\") is a WARNING, NOT an error. Only empty name \"\" is an error.\n- An age like 16 is valid (positive) but gets a WARNING for being below 18.\n- Warnings and errors can both exist in the same response.\n\n## Critical Rules\n1. Only validate fields that are PRESENT and non-null in the input\n2. Do NOT infer or fabricate missing data\n3. Do NOT invent new fields or validation rules\n4. Report ALL applicable errors AND warnings\n5. Set \"is_valid\" to FALSE only if there are ANY errors\n6. Set \"is_valid\" to TRUE if there are only warnings\n\n## Output: Return ONLY valid JSON (no markdown, no code blocks)\n{\"is_valid\": boolean, \"errors\": [...], \"warnings\": [...]}\n\nValidate this user profile:\n{\"name\": \"Test User\", \"phone\": \"9876543210\"}\n",
+          "provider": "mistral:mistral-small-latest",
+          "latencyMs": 0,
+          "tokenUsage": {
+            "cached": 558,
+            "total": 558
+          },
+          "gradingResult": {
+            "pass": true,
+            "score": 1,
+            "reason": "All assertions passed",
+            "namedScores": {},
+            "tokensUsed": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0
+            },
+            "componentResults": [
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains-json"
+                }
+              },
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains",
+                  "value": "\"is_valid\": false"
+                }
+              }
+            ],
+            "assertion": null
+          },
+          "cost": 0.001372
+        }
+      ],
+      "test": {
+        "description": "Phone not in E.164 format should be error",
+        "vars": {
+          "input": "Validate this user profile:\n{\"name\": \"Test User\", \"phone\": \"9876543210\"}"
+        },
+        "assert": [
+          {
+            "type": "contains-json"
+          },
+          {
+            "type": "contains",
+            "value": "\"is_valid\": false"
+          }
+        ],
+        "options": {},
+        "metadata": {}
+      },
+      "vars": [
+        "Validate this user profile:\n{\"name\": \"Test User\", \"phone\": \"9876543210\"}"
+      ]
+    },
+    {
+      "description": "Empty object should not produce hallucinated errors",
+      "outputs": [
+        {
+          "pass": true,
+          "score": 1,
+          "namedScores": {},
+          "text": "```json\n{\"is_valid\": true, \"errors\": [], \"warnings\": []}\n```",
+          "prompt": "You are a strict user profile data validator. Your task is to validate user input and return structured JSON output.\n\n## Validation Rules\n\n### Errors (ONLY these conditions cause errors)\n- \"name\" is empty string \"\" → ERROR: \"name is required and must be non-empty\"\n- \"email\" is not a valid email format (missing @ or invalid domain) → ERROR\n- \"age\" is not a positive number (0 or negative) → ERROR: \"age must be a positive number\"\n- \"country\" is not a valid ISO 3166-1 alpha-2 code (e.g., \"India\" is invalid, \"IN\" is valid) → ERROR\n- \"phone\" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR\n\n### Warnings (these are NOT errors - put in warnings array)\n- \"age\" is present and is a valid positive number BUT below 18 → WARNING: \"age is below 18\"\n- \"name\" is NOT empty but has fewer than 3 characters → WARNING: \"name is shorter than 3 characters\"\n- \"email\" uses a disposable/temporary email provider → WARNING\n- Phone country code does not match the country field → WARNING\n\n## IMPORTANT DISTINCTIONS\n- A short name (like \"Jo\") is a WARNING, NOT an error. Only empty name \"\" is an error.\n- An age like 16 is valid (positive) but gets a WARNING for being below 18.\n- Warnings and errors can both exist in the same response.\n\n## Critical Rules\n1. Only validate fields that are PRESENT and non-null in the input\n2. Do NOT infer or fabricate missing data\n3. Do NOT invent new fields or validation rules\n4. Report ALL applicable errors AND warnings\n5. Set \"is_valid\" to FALSE only if there are ANY errors\n6. Set \"is_valid\" to TRUE if there are only warnings\n\n## Output: Return ONLY valid JSON (no markdown, no code blocks)\n{\"is_valid\": boolean, \"errors\": [...], \"warnings\": [...]}\n\nValidate this user profile:\n{}\n",
+          "provider": "mistral:mistral-small-latest",
+          "latencyMs": 1,
+          "tokenUsage": {
+            "cached": 494,
+            "total": 494
+          },
+          "gradingResult": {
+            "pass": true,
+            "score": 1,
+            "reason": "All assertions passed",
+            "namedScores": {},
+            "tokensUsed": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0
+            },
+            "componentResults": [
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains-json"
+                }
+              },
+              {
+                "pass": true,
+                "score": 1,
+                "reason": "Assertion passed",
+                "assertion": {
+                  "type": "contains",
+                  "value": "\"is_valid\": true"
+                }
+              }
+            ],
+            "assertion": null
+          },
+          "cost": 0.001072
+        }
+      ],
+      "test": {
+        "description": "Empty object should not produce hallucinated errors",
+        "vars": {
+          "input": "Validate this user profile:\n{}"
+        },
+        "assert": [
+          {
+            "type": "contains-json"
+          },
+          {
+            "type": "contains",
+            "value": "\"is_valid\": true"
+          }
+        ],
+        "options": {},
+        "metadata": {}
+      },
+      "vars": [
+        "Validate this user profile:\n{}"
+      ]
+    }
+  ]
+}

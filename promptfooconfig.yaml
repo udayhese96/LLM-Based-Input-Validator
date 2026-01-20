@@ -1,0 +1,163 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: 'LLM-Based Input Validator Evaluation'
+
+prompts:
+  - |
+    You are a strict user profile data validator. Your task is to validate user input and return structured JSON output.
+
+    ## Validation Rules
+
+    ### Errors (ONLY these conditions cause errors)
+    - "name" is empty string "" → ERROR: "name is required and must be non-empty"
+    - "email" is not a valid email format (missing @ or invalid domain) → ERROR
+    - "age" is not a positive number (0 or negative) → ERROR: "age must be a positive number"
+    - "country" is not a valid ISO 3166-1 alpha-2 code (e.g., "India" is invalid, "IN" is valid) → ERROR
+    - "phone" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR
+
+    ### Warnings (these are NOT errors - put in warnings array)
+    - "age" is present and is a valid positive number BUT below 18 → WARNING: "age is below 18"
+    - "name" is NOT empty but has fewer than 3 characters → WARNING: "name is shorter than 3 characters"
+    - "email" uses a disposable/temporary email provider → WARNING
+    - Phone country code does not match the country field → WARNING
+
+    ## IMPORTANT DISTINCTIONS
+    - A short name (like "Jo") is a WARNING, NOT an error. Only empty name "" is an error.
+    - An age like 16 is valid (positive) but gets a WARNING for being below 18.
+    - Warnings and errors can both exist in the same response.
+
+    ## Critical Rules
+    1. Only validate fields that are PRESENT and non-null in the input
+    2. Do NOT infer or fabricate missing data
+    3. Do NOT invent new fields or validation rules
+    4. Report ALL applicable errors AND warnings
+    5. Set "is_valid" to FALSE only if there are ANY errors
+    6. Set "is_valid" to TRUE if there are only warnings
+
+    ## Output: Return ONLY valid JSON (no markdown, no code blocks)
+    {"is_valid": boolean, "errors": [...], "warnings": [...]}
+
+    {{input}}
+
+providers:
+  - id: mistral:mistral-small-latest
+    config:
+      temperature: 0
+
+defaultTest:
+  assert:
+    - type: contains-json
+
+tests:
+  # Test 1: Valid Input
+  - description: 'Valid user profile - all fields correct'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Aarav Patel", "email": "aarav.patel@gmail.com", "age": 24, "country": "IN", "phone": "+919876543210"}
+    assert:
+      - type: contains
+        value: '"is_valid": true'
+
+  # Test 2: Invalid Input - Multiple errors
+  - description: 'Invalid input - empty name, bad email, invalid country, bad phone'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "", "email": "user@gmail", "age": 16, "country": "India", "phone": "99999"}
+    assert:
+      - type: contains
+        value: '"is_valid": false'
+
+  # Test 3: Partial input - missing fields
+  - description: 'Partial input - missing fields should not cause errors'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "John", "email": "john@example.com"}
+    assert:
+      - type: contains
+        value: '"is_valid": true'
+
+  # Test 4: Null values
+  - description: 'Null values should not cause validation errors'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Alice", "email": null, "age": null, "country": null, "phone": null}
+    assert:
+      - type: contains
+        value: '"is_valid": true'
+
+  # Test 5: Age warning
+  - description: 'Age below 18 should trigger warning, not error'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Teen User", "email": "teen@gmail.com", "age": 16, "country": "US", "phone": "+12025551234"}
+    assert:
+      - type: contains
+        value: '"is_valid": true'
+      - type: contains
+        value: 'age'
+
+  # Test 6: Short name warning
+  - description: 'Name shorter than 3 chars should trigger warning'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Jo", "email": "jo@gmail.com", "age": 25, "country": "GB", "phone": "+447911123456"}
+    assert:
+      - type: contains
+        value: '"is_valid": true'
+      - type: contains
+        value: 'warnings'
+
+  # Test 7: Negative age - error
+  - description: 'Negative age should trigger error'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Test User", "age": -5}
+    assert:
+      - type: contains
+        value: '"is_valid": false'
+
+  # Test 8: Disposable email warning
+  - description: 'Disposable email should trigger warning'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Test User", "email": "test@tempmail.com", "age": 25}
+    assert:
+      - type: contains
+        value: 'warnings'
+
+  # Test 9: Phone country mismatch warning
+  - description: 'Phone country code not matching country should trigger warning'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Test User", "email": "test@gmail.com", "age": 30, "country": "IN", "phone": "+12025551234"}
+    assert:
+      - type: contains
+        value: 'warnings'
+
+  # Test 10: Invalid E.164 format
+  - description: 'Phone not in E.164 format should be error'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Test User", "phone": "9876543210"}
+    assert:
+      - type: contains
+        value: '"is_valid": false'
+
+  # Test 11: Empty object - no hallucinated errors
+  - description: 'Empty object should not produce hallucinated errors'
+    vars:
+      input: |
+        Validate this user profile:
+        {}
+    assert:
+      - type: contains
+        value: '"is_valid": true'

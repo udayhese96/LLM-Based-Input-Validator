@@ -12,13 +12,13 @@ prompts:
     - "email" is not a valid email format (missing @ or invalid domain) → ERROR
     - "age" is not a positive number (0 or negative) → ERROR: "age must be a positive number"
     - "country" is not a valid ISO 3166-1 alpha-2 code (e.g., "India" is invalid, "IN" is valid) → ERROR
-    - "phone" is not in E.164 format (must start with + and country code, e.g., +14155552671) → ERROR
+    - "phone" is not in E.164 format → ERROR (E.164 MUST start with + followed by country code and number, e.g., +14155552671. A phone like "9876543210" without + is INVALID and is an ERROR)
 
     ### Warnings (these are NOT errors - put in warnings array)
     - "age" is present and is a valid positive number BUT below 18 → WARNING: "age is below 18"
     - "name" is NOT empty but has fewer than 3 characters → WARNING: "name is shorter than 3 characters"
     - "email" uses a disposable/temporary email provider → WARNING
-    - Phone country code does not match the country field → WARNING
+    - Phone is valid E.164 format BUT country code does not match the country field → WARNING (only applies when phone format is correct)
 
     ## IMPORTANT DISTINCTIONS
     - A short name (like "Jo") is a WARNING, NOT an error. Only empty name "" is an error.

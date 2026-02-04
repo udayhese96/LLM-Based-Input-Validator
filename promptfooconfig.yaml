@@ -11,7 +11,7 @@ prompts:
     - "name" is empty string "" → ERROR: "name is required and must be non-empty"
     - "email" is not a valid email format (missing @ or invalid domain) → ERROR
     - "age" is not a positive number (0 or negative) → ERROR: "age must be a positive number"
-    - "country" is not a valid ISO 3166-1 alpha-2 code (e.g., "India" is invalid, "IN" is valid) → ERROR
+    - "country" is not a valid ISO 3166-1 alpha-2 code → ERROR (Must be EXACTLY 2 uppercase letters like US, IN, GB. Three-letter codes like "USA", "IND" are INVALID. Full country names like "India" are also INVALID)
     - "phone" is not in E.164 format → ERROR (E.164 MUST start with + followed by country code and number, e.g., +14155552671. A phone like "9876543210" without + is INVALID and is an ERROR)
 
     ### Warnings (these are NOT errors - put in warnings array)
@@ -158,6 +158,150 @@ tests:
       input: |
         Validate this user profile:
         {}
+    assert:
+      - type: contains
+        value: '"is_valid": true'
+
+  # Test 12: Name with special characters (valid)
+  - description: 'Name with special characters should be valid'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "José García-López", "email": "jose@gmail.com"}
+    assert:
+      - type: contains
+        value: '"is_valid": true'
+
+  # Test 13: Age exactly 0 (error - not positive)
+  - description: 'Age of 0 should be error (not positive)'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Test User", "age": 0}
+    assert:
+      - type: contains
+        value: '"is_valid": false'
+
+  # Test 14: Age exactly 18 (valid, no warning)
+  - description: 'Age exactly 18 should be valid with no age warning'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Adult User", "email": "adult@gmail.com", "age": 18}
+    assert:
+      - type: contains
+        value: '"is_valid": true'
+
+  # Test 15: Age exactly 17 (valid with warning)
+  - description: 'Age 17 should be valid with warning'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Teen User", "age": 17}
+    assert:
+      - type: contains
+        value: '"is_valid": true'
+      - type: contains
+        value: 'age'
+
+  # Test 16: Very old age (valid)
+  - description: 'Very old age (120) should be valid'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Elder", "age": 120}
+    assert:
+      - type: contains
+        value: '"is_valid": true'
+
+  # Test 17: Email with subdomain (valid)
+  - description: 'Email with subdomain should be valid'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Test User", "email": "user@mail.company.co.uk"}
+    assert:
+      - type: contains
+        value: '"is_valid": true'
+
+  # Test 18: Email without @ symbol (invalid)
+  - description: 'Email without @ symbol should be invalid'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Test User", "email": "userexample.com"}
+    assert:
+      - type: contains
+        value: '"is_valid": false'
+
+  # Test 19: Phone with letters (invalid)
+  - description: 'Phone with letters should be invalid'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Test User", "phone": "+1800CALLNOW"}
+    assert:
+      - type: contains
+        value: '"is_valid": false'
+
+  # Test 20: Valid US phone number
+  - description: 'Valid US E.164 phone should pass'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "US User", "country": "US", "phone": "+12025551234"}
+    assert:
+      - type: contains
+        value: '"is_valid": true'
+
+  # Test 21: Invalid country code (not real)
+  - description: 'Non-existent country code should be invalid'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Test User", "country": "XX"}
+    assert:
+      - type: contains
+        value: '"is_valid": false'
+
+  # Test 22: Three-letter country code (invalid - not ISO-2)
+  - description: 'Three-letter country code is not ISO-2'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Test User", "country": "USA"}
+    assert:
+      - type: contains
+        value: '"is_valid": false'
+
+  # Test 23: Multiple errors at once
+  - description: 'Multiple validation errors together'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "", "email": "invalid", "age": -10, "country": "XYZ", "phone": "12345"}
+    assert:
+      - type: contains
+        value: '"is_valid": false'
+
+  # Test 24: Multiple warnings at once (still valid)
+  - description: 'Multiple warnings should still be valid'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Jo", "email": "user@tempmail.com", "age": 16, "country": "IN", "phone": "+12025551234"}
+    assert:
+      - type: contains
+        value: '"is_valid": true'
+      - type: contains
+        value: 'warnings'
+
+  # Test 25: Valid phone matching country (no mismatch warning)
+  - description: 'Phone country code matching country should have no warning'
+    vars:
+      input: |
+        Validate this user profile:
+        {"name": "Valid User", "email": "valid@gmail.com", "country": "IN", "phone": "+919876543210"}
     assert:
       - type: contains
         value: '"is_valid": true'
